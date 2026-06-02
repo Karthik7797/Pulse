@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log
+.vite
+
+# local test artifacts
+audit_psi_test.json
+test_sec2.json

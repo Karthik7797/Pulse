@@ -1,0 +1,145 @@
+🚀 High-Impact Quick Wins (1-2 weeks)
+These extend what you already have and would be loved by users.
+
+1. AI Search Visibility Score (The "2026 Differentiator")
+Track your brand's appearance in ChatGPT, Perplexity, Claude, Google AI Overviews, Gemini
+"If someone asked an AI 'best [your niche] tools', would you be cited?"
+Show citation gaps — questions AI answers without referencing you
+Why people love it: AEO is the new SEO. Almost no tool does this well yet.
+2. Shareable Report Links
+One-click "Generate Public Report" → beautiful read-only URL
+White-label option (your logo for client reports)
+Why people love it: Agencies send audit reports to clients 10× a day. Currently they screenshot.
+3. PDF Export
+Full audit report → branded PDF with score rings, issues, code fixes
+Why people love it: "Send to my boss/client" is the #1 action after any audit.
+4. Compare Two Audits (Before/After)
+Run audit → make changes → re-run → see side-by-side diff
+Highlight which scores moved, which issues were fixed, which appeared
+Why people love it: Proves ROI. "We fixed 23 issues, SEO went from 62 → 84."
+5. Watchlist / Monitor Mode
+Save URLs to monitor → get email/Slack when score drops or new issue appears
+Weekly digest of changes
+Why people love it: Audit once and forget is fine. Continuous monitoring is where the value compounds.
+🧠 Smart Features (2-4 weeks)
+6. "Fix It For Me" AI Agent
+Take a code issue → generate the exact HTML/JSON-LD/meta tag diff
+User clicks "Apply Fix" → shows git-style patch
+(Optional Phase 4: actually write to CMS via API)
+Why people love it: Removes the gap between "knowing" and "doing."
+7. Competitor Side-by-Side
+"Audit me AND my top 3 competitors" → radar chart comparison
+"Your competitor has schema.org FAQ, you don't"
+Why people love it: People always want context: "Am I winning?"
+8. Keyword Cannibalization Detector
+Multiple pages targeting the same query → confused search engines
+Show "Page A and Page B both rank for 'best running shoes'" → recommend consolidation
+Why people love it: This is a silent killer. Most tools show it in $99/mo tier only.
+9. Content Brief Generator
+Click any topic cluster gap → get a 1-page content brief: outline, FAQs to answer, keywords, internal links to add, word count target
+Why people love it: Bridges "you need this content" → "here's the blueprint."
+10. Internal Link Suggestions (Contextual)
+"Add a link from Page X to Page Y using anchor text 'Z'"
+Based on topical relevance + orphan detection
+Why people love it: Internal linking is SEO's most undervalued lever. Ahrefs charges extra for this.
+🎨 UX Polish That Users Notice (1 week each)
+11. Issue Severity Heatmap Overlay
+Render a thumbnail of the audited page with red dots on broken elements
+Click dot → see issue
+Why people love it: Visual > tabular. Screaming Frog's biggest UX gap.
+12. One-Page Summary Card
+Big, shareable image: "Your site scores 78/100 — here's what to fix first"
+Optimized for Twitter/LinkedIn sharing
+Why people love it: Free marketing. Users share → their network discovers you.
+13. Bulk URL Audit (CSV Upload)
+Paste 100 URLs → audit all in parallel
+Export results to CSV
+Why people love it: Agencies + ecommerce sites. Currently must audit one-by-one.
+14. Custom Audit Rules
+User defines a rule: "every page must have a phone number in footer"
+Audit checks it
+Why people love it: Power users. Industries have unique compliance/SEO needs.
+15. Mobile vs Desktop Toggle
+Audit the same page as Googlebot-Mobile vs Desktop
+Show differences (mobile-only blocks, hidden content, etc.)
+Why people love it: Mobile-first indexing. Most tools don't make this obvious.
+🌍 GEO & Local (2-3 weeks)
+16. Google Business Profile Audit
+Pull GBP data (if user provides URL) → audit categories, photos, posts, Q&A
+Why people love it: Local businesses live and die by GBP. Almost no tool audits it well.
+17. Multi-Location Audit
+Site has 50 store pages? Audit all location pages for NAP consistency
+Detect inconsistent addresses/phone numbers across pages
+Why people love it: Chains/franchises. Massive time saver.
+18. Map Pack Rank Checker
+"For 'plumber in Austin', where do you appear in the local 3-pack?"
+Daily rank tracking for local keywords
+Why people love it: Local SEO = money. Most rank trackers ignore maps.
+🔒 Trust & Security (1-2 weeks)
+19. Privacy Policy & ToS Auditor
+Detect missing/expired policies
+Check GDPR/CCPA compliance signals (cookie banner, DSAR contact, etc.)
+Why people love it: Legal risks are real. Most audits ignore this entirely.
+20. Email Deliverability Check
+Check SPF, DKIM, DMARC records
+"Your contact@ emails will likely land in spam"
+Why people love it: It's the unglamorous thing that breaks B2B lead gen.
+21. Accessibility Audit (WCAG 2.2)
+Color contrast, ARIA labels, keyboard nav, alt text
+Score + prioritized fixes
+Why people love it: Legal requirement in EU (EAA 2025). Untapped by most SEO tools.
+🤝 Collaboration & Sharing (1-2 weeks)
+22. Team Workspaces
+Invite teammates → assign issues to devs, content, marketing
+Comment threads on issues
+Why people love it: Audits are useless if the team doesn't act on them.
+23. Issue Tracking Integrations
+One-click "Create Jira/Linear/Asana ticket" from any issue
+Pre-fills title, description, code example
+Why people love it: Closes the audit-to-fix loop.
+24. Slack/Discord/Email Alerts
+New audit complete? Notify channel
+Score dropped? Alert owner
+Why people love it: Async-first teams. Audits shouldn't live in a tab.
+📊 Data & Insights (2-4 weeks)
+25. Historical Score Trends
+Line chart: SEO score over last 12 months
+Correlate with content updates, backlinks gained
+Why people love it: "Are we getting better?" is the eternal question.
+26. Anomaly Detection
+"Your LCP jumped 2.3s last Tuesday" → what changed?
+Why people love it: Catches regressions before users complain.
+27. Industry Benchmarks
+"Your site is in the top 25% for SaaS landing pages"
+Compare your scores vs anonymized peers in your niche
+Why people love it: Context. "Is 78 good?" becomes "78 puts you ahead of 60% of competitors."
+28. Crawl Budget Optimization
+For large sites: which pages waste Google's crawl budget?
+Detect thin/duplicate/parameter URLs eating your crawl quota
+Why people love it: Big site problem. Most tools surface it poorly.
+⚙️ Automation (3-4 weeks)
+29. Scheduled Audits
+"Audit example.com every Monday at 9am"
+Auto-generate report → email PDF to stakeholder
+Why people love it: Set-and-forget. Agencies charge $500/mo for this.
+30. Webhook API
+Programmatic audit: POST URL → get JSON → push to your dashboard
+Why people love it: Power users + dev teams. Enables infinite integrations.
+31. CMS Auto-Integration (Read-Only)
+Connect WordPress/Webflow/Shopify via OAuth
+Audit pulls live content (not just rendered HTML)
+Why people love it: Solves the "audit shows X but my CMS shows Y" problem.
+🎁 Delight Features (1-2 weeks)
+32. Site Speed "What If" Calculator
+"Compress images to WebP → save 1.2s. Enable Brotli → save 0.4s. Total: -1.6s"
+Why people love it: Actionable projections, not just scores.
+33. AI-Powered "Ask Your Audit"
+Chat with your audit: "Why is my AEO low?" "Show me the worst 3 issues"
+Powered by your existing Gemini integration
+Why people love it: The 2026 UX pattern. People expect to chat with their data.
+34. URL Health Monitor (Uptime)
+Already auditing? Add uptime/availability checks
+Why people love it: Bundles naturally. "While we have your site..."
+35. Brand Voice Analyzer
+"Your tone is 'corporate-formal' but your audience expects 'casual-friendly'. Suggested adjustments."
+Why people love it: Unique. Almost no tool does this.

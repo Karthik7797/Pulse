@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 export default function SeoWorkPanel({ url }) {
   const [proposal, setProposal] = useState(null);
-  const [accessKey, setAccessKey] = useState("");
   const [pullRequest, setPullRequest] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -11,11 +10,13 @@ export default function SeoWorkPanel({ url }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/seo/capability?url=${encodeURIComponent(url)}`)
+    const refresh = () => fetch(`/api/seo/capability?url=${encodeURIComponent(url)}`)
       .then((response) => response.json())
       .then((data) => { if (active) setCapability(data); })
       .catch(() => { if (active) setCapability({ available: false }); });
-    return () => { active = false; };
+    refresh();
+    window.addEventListener("pulse-github-linked", refresh);
+    return () => { active = false; window.removeEventListener("pulse-github-linked", refresh); };
   }, [url]);
 
   async function request(endpoint, body, headers = {}) {
@@ -48,9 +49,8 @@ export default function SeoWorkPanel({ url }) {
     setBusy(true);
     setError("");
     try {
-      const data = await request("/api/seo/pull-request", { proposal }, { "x-seo-workflow-key": accessKey });
+      const data = await request("/api/seo/pull-request", { proposal });
       setPullRequest(data.pullRequest);
-      setAccessKey("");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -75,7 +75,7 @@ export default function SeoWorkPanel({ url }) {
     <section className="card" style={{ marginBottom: 16, padding: 20 }} aria-label="SEO work">
       <h2 style={{ marginTop: 0 }}>Start SEO work</h2>
       {!capability && <p>Checking the site connection…</p>}
-      {capability && !capability.available && <p>This site needs a GitHub connection before Pulse can edit it. GitHub is the first supported platform.</p>}
+      {capability && !capability.available && <p>Connect this site to its GitHub repository above to prepare source code changes.</p>}
       {capability?.available && <p>Prepare a homepage title and description change for {capability.repo}. Review it before opening a draft pull request.</p>}
       {capability?.available && !proposal && <button type="button" className="btn btn-primary" disabled={busy} onClick={prepare}>{busy ? "Preparing…" : "Prepare SEO change"}</button>}
       {proposal && !pullRequest && (
@@ -87,12 +87,7 @@ export default function SeoWorkPanel({ url }) {
           <label htmlFor="seo-description">Proposed description</label>
           <textarea id="seo-description" value={proposal.description} maxLength={200} rows={3} onChange={(e) => setProposal((p) => ({ ...p, description: e.target.value }))} />
           <p><strong>Reason:</strong> {proposal.reason}</p>
-          {!capability?.canCreatePr && <p>The proposal is ready. A server-side GitHub connection must be configured before Pulse can open the pull request.</p>}
-          {capability?.canCreatePr && <>
-            <label htmlFor="seo-workflow-key">Workflow access key</label>
-            <input id="seo-workflow-key" type="password" autoComplete="off" value={accessKey} onChange={(e) => setAccessKey(e.target.value)} />
-            <div><button type="button" className="btn btn-primary" disabled={busy || !accessKey} onClick={createPullRequest}>{busy ? "Creating…" : "Open draft pull request"}</button></div>
-          </>}
+          <div><button type="button" className="btn btn-primary" disabled={busy} onClick={createPullRequest}>{busy ? "Creating…" : "Open draft pull request"}</button></div>
         </div>
       )}
       {pullRequest && <div>

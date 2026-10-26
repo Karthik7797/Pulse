@@ -39,11 +39,11 @@ SEO · GEO · AEO · Trust audit tool. Paste a URL, get a structured report with
 
 ## SEO work workflow (first GitHub connector)
 
-After a single-page audit of the configured homepage, Pulse can propose a title and meta description, create a draft GitHub pull request, and verify the metadata on the live page after deployment. This first connector supports one configured Next.js App Router homepage. It does not merge or publish changes.
+After a single-page audit, the user can authorize the Pulse GitHub App, select an installed repository, and map the site's homepage to its Next.js App Router source file. Pulse can then propose a title and meta description, create a draft GitHub pull request, and verify the metadata on the live page after deployment. It does not merge or publish changes.
 
-The default read-only example points to Crygo. Set `SEO_SITE_ORIGIN`, `SEO_GITHUB_REPO`, `SEO_GITHUB_BASE_BRANCH`, and `SEO_GITHUB_PAGE_FILE` to connect a different site. A public repository can generate a proposal without a token. To create draft PRs, set `SEO_GITHUB_TOKEN` to a dedicated server-side GitHub token with Contents and Pull requests write permissions for that repository. Set a long random `SEO_WORKFLOW_KEY`; the operator enters it when creating a PR. Keep both values on the server. The configured homepage must export a `Metadata` object with a string `title` in its page file.
+Register a GitHub App with user authorization enabled, set its callback URL to `<APP_BASE_URL>/api/github/callback`, and grant repository Contents and Pull requests write permissions. Set `APP_BASE_URL`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, and `SESSION_ENCRYPTION_KEY` on the server as shown in `.env.example`. Install the App on the repositories users choose. The linked homepage file must export a `Metadata` object with a string `title`.
 
-The GitHub connector is isolated in `server/seoWorkflow.js`. Additional CMS or repository providers will need their own credentials, mapping from public URL to editable page, and publish/verification steps. The current server-side key is an operator gate for this first integration; multi-user connections need accounts and per-user authorization before public rollout.
+GitHub connection data currently lives in an encrypted browser session cookie, so the connection expires and only one site can be linked per session. Persistent accounts, projects, token refresh, audit history, additional SEO tasks, and CMS adapters are required before a public SaaS rollout.
 
 - The Gemini key never touches the browser.
 - The site fetch has a 15-second timeout and follows redirects.

@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Type } from "@google/genai";
 import { fetchSiteDigest } from "./siteFetcher.js";
 import { generateWithRetry } from "./audit.js";
@@ -13,15 +13,14 @@ const PROPOSAL_SCHEMA = {
   required: ["title", "description", "reason"],
 };
 
-function config() {
-  const origin = process.env.SEO_SITE_ORIGIN || "https://crygo-kk49.vercel.app";
-  const repo = process.env.SEO_GITHUB_REPO || "Karthik7797/crygo";
-  const file = process.env.SEO_GITHUB_PAGE_FILE || "src/app/page.tsx";
-  const branch = process.env.SEO_GITHUB_BASE_BRANCH || "main";
-  if (!origin || !repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !/^[\w./()-]+\.(tsx|ts|jsx|js)$/.test(file)) {
-    throw new Error("SEO GitHub site is not configured.");
+function config(connection) {
+  const linked = connection?.linkedSite;
+  if (!connection?.token || !linked || !/^[\w.-]+\/[\w.-]+$/.test(linked.repository || "") ||
+      !/^[\w./()-]+\.(tsx|ts|jsx|js)$/.test(linked.pageFile || "") || linked.pageFile.includes("..") ||
+      !/^[\w./-]+$/.test(linked.branch || "") || linked.branch.includes("..")) {
+    throw new Error("Connect this site to a GitHub repository first.");
   }
-  return { origin: new URL(origin).origin, repo, file, branch };
+  return { origin: linked.origin, repo: linked.repository, file: linked.pageFile, branch: linked.branch, token: connection.token };
 }
 
 function assertSite(url, cfg) {
@@ -54,13 +53,11 @@ export function updateMetadata(source, title, description) {
   return source.slice(0, start) + block + source.slice(end + 2);
 }
 
-async function github(path, { method = "GET", body } = {}) {
-  const token = process.env.SEO_GITHUB_TOKEN;
-  if (!token && method !== "GET") throw new Error("SEO_GITHUB_TOKEN is not configured on the server.");
+async function github(path, token, { method = "GET", body } = {}) {
   const response = await fetch(`https://api.github.com${path}`, {
     method,
     headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
@@ -73,13 +70,13 @@ async function github(path, { method = "GET", body } = {}) {
 }
 
 async function getFile(cfg) {
-  const data = await github(`/repos/${cfg.repo}/contents/${cfg.file}?ref=${encodeURIComponent(cfg.branch)}`);
+  const data = await github(`/repos/${cfg.repo}/contents/${cfg.file}?ref=${encodeURIComponent(cfg.branch)}`, cfg.token);
   if (data.type !== "file" || data.encoding !== "base64") throw new Error("GitHub did not return a source file.");
   return { sha: data.sha, source: Buffer.from(data.content.replace(/\s/g, ""), "base64").toString("utf8") };
 }
 
-export async function prepareSeoWork(url) {
-  const cfg = config();
+export async function prepareSeoWork(url, connection) {
+  const cfg = config(connection);
   assertSite(url, cfg);
   const [digest, file] = await Promise.all([fetchSiteDigest(url), getFile(cfg)]);
   const result = await generateWithRetry({
@@ -99,18 +96,18 @@ export async function prepareSeoWork(url) {
   return { url, repo: cfg.repo, file: cfg.file, baseBranch: cfg.branch, fileSha: file.sha, currentTitle: digest.title, currentDescription: digest.meta.description, ...proposal };
 }
 
-export function seoCapability(url) {
+export function seoCapability(url, connection) {
   try {
-    const cfg = config();
+    const cfg = config(connection);
     assertSite(url, cfg);
-    return { available: true, canCreatePr: !!(process.env.SEO_GITHUB_TOKEN && process.env.SEO_WORKFLOW_KEY), provider: "github", repo: cfg.repo };
+    return { available: true, canCreatePr: true, provider: "github", repo: cfg.repo };
   } catch {
     return { available: false };
   }
 }
 
-export async function verifySeoWork(proposal) {
-  const cfg = config();
+export async function verifySeoWork(proposal, connection) {
+  const cfg = config(connection);
   assertSite(proposal.url, cfg);
   assertCopy(proposal.title, proposal.description);
   const digest = await fetchSiteDigest(proposal.url);
@@ -121,13 +118,8 @@ export async function verifySeoWork(proposal) {
   };
 }
 
-export async function createSeoPullRequest(proposal, accessKey) {
-  const expected = process.env.SEO_WORKFLOW_KEY;
-  if (!expected || typeof accessKey !== "string" || accessKey.length !== expected.length ||
-      !timingSafeEqual(Buffer.from(accessKey), Buffer.from(expected))) {
-    throw new Error("SEO workflow access key is missing or invalid.");
-  }
-  const cfg = config();
+export async function createSeoPullRequest(proposal, connection) {
+  const cfg = config(connection);
   assertSite(proposal.url, cfg);
   assertCopy(proposal.title, proposal.description);
   if (proposal.repo !== cfg.repo || proposal.file !== cfg.file || proposal.baseBranch !== cfg.branch) {
@@ -137,14 +129,14 @@ export async function createSeoPullRequest(proposal, accessKey) {
   if (proposal.fileSha !== file.sha) throw new Error("The repository file changed. Prepare a new proposal.");
   const updated = updateMetadata(file.source, proposal.title, proposal.description);
   if (updated === file.source) throw new Error("There is no metadata change to propose.");
-  const ref = await github(`/repos/${cfg.repo}/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+  const ref = await github(`/repos/${cfg.repo}/git/ref/heads/${encodeURIComponent(cfg.branch)}`, cfg.token);
   const branch = `pulse/seo-homepage-${randomBytes(4).toString("hex")}`;
-  await github(`/repos/${cfg.repo}/git/refs`, { method: "POST", body: { ref: `refs/heads/${branch}`, sha: ref.object.sha } });
-  await github(`/repos/${cfg.repo}/contents/${cfg.file}`, {
+  await github(`/repos/${cfg.repo}/git/refs`, cfg.token, { method: "POST", body: { ref: `refs/heads/${branch}`, sha: ref.object.sha } });
+  await github(`/repos/${cfg.repo}/contents/${cfg.file}`, cfg.token, {
     method: "PUT",
     body: { message: "Improve homepage SEO metadata", content: Buffer.from(updated).toString("base64"), sha: file.sha, branch },
   });
-  const pr = await github(`/repos/${cfg.repo}/pulls`, {
+  const pr = await github(`/repos/${cfg.repo}/pulls`, cfg.token, {
     method: "POST",
     body: {
       title: "Improve homepage SEO metadata",

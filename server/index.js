@@ -52,10 +52,12 @@ import { runContentAuditForPage, runContentAuditForSite } from "./contentAudit.j
 import { buildTopicalMap } from "./topicalMap.js";
 import { runFreshnessAudit } from "./freshness.js";
 import { prepareSeoWork, createSeoPullRequest, seoCapability, verifySeoWork } from "./seoWorkflow.js";
+import githubConnection, { getGithubSession } from "./githubConnection.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
+app.use("/api/github", githubConnection);
 
 const PORT = process.env.PORT || 8787;
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -89,19 +91,19 @@ app.post("/api/seo/plan", async (req, res) => {
   const url = normalizeUrl(req.body?.url);
   if (!url) return res.status(400).json({ error: "Provide a valid URL." });
   try {
-    res.json({ ok: true, proposal: await prepareSeoWork(url) });
+    res.json({ ok: true, proposal: await prepareSeoWork(url, getGithubSession(req)) });
   } catch (e) {
     res.status(400).json({ error: e.message || "Could not prepare SEO work." });
   }
 });
 
 app.get("/api/seo/capability", (req, res) => {
-  res.json(seoCapability(req.query.url));
+  res.json(seoCapability(req.query.url, getGithubSession(req)));
 });
 
 app.post("/api/seo/verify", async (req, res) => {
   try {
-    res.json({ ok: true, result: await verifySeoWork(req.body?.proposal || {}) });
+    res.json({ ok: true, result: await verifySeoWork(req.body?.proposal || {}, getGithubSession(req)) });
   } catch (e) {
     res.status(400).json({ error: e.message || "Could not verify SEO work." });
   }
@@ -109,7 +111,7 @@ app.post("/api/seo/verify", async (req, res) => {
 
 app.post("/api/seo/pull-request", async (req, res) => {
   try {
-    res.json({ ok: true, pullRequest: await createSeoPullRequest(req.body?.proposal || {}, req.get("x-seo-workflow-key")) });
+    res.json({ ok: true, pullRequest: await createSeoPullRequest(req.body?.proposal || {}, getGithubSession(req)) });
   } catch (e) {
     res.status(400).json({ error: e.message || "Could not create the pull request." });
   }

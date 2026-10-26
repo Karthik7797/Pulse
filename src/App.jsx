@@ -21,9 +21,10 @@ import ContentTab from "./components/ContentTab";
 import StudioTab from "./components/StudioTab";
 import Landing from "./components/Landing";
 import SeoWorkPanel from "./components/SeoWorkPanel";
+import GithubConnection from "./components/GithubConnection";
 
 export default function App() {
-  const [view, setView] = useState("landing"); // 'landing' | 'app'
+  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get("github") === "connected" ? "app" : "landing"); // 'landing' | 'app'
   const [theme, setTheme] = useState(() => {
     if (typeof localStorage !== "undefined") {
       const t = localStorage.getItem("asogeo-theme");
@@ -32,7 +33,10 @@ export default function App() {
     return "dark";
   });
   const [mode, setMode] = useState("single");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(() => {
+    if (new URLSearchParams(window.location.search).get("github") !== "connected") return "";
+    try { return sessionStorage.getItem("pulse-return-url") || ""; } catch { return ""; }
+  });
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -43,7 +47,10 @@ export default function App() {
 
   // single-page state
   const [singleLoading, setSingleLoading] = useState(false);
-  const [singleReport, setSingleReport] = useState(null);
+  const [singleReport, setSingleReport] = useState(() => {
+    if (new URLSearchParams(window.location.search).get("github") !== "connected") return null;
+    try { return JSON.parse(sessionStorage.getItem("pulse-return-report") || "null"); } catch { return null; }
+  });
   const [activeTab, setActiveTab] = useState("overview");
   const [planChecks, setPlanChecks] = useState({});
   const singleAbortRef = useRef(null);
@@ -285,6 +292,10 @@ export default function App() {
             onCancel={cancelSingle}
           />
 
+          {url && new URLSearchParams(window.location.search).get("github") === "connected" && !singleReport && (
+            <GithubConnection url={url} />
+          )}
+
           {singleReport?.spa?.isSpa && (
             <div className="warn-banner" role="status">
               <i className="ti ti-alert-hexagon" aria-hidden /> {singleReport.spa.reason}
@@ -294,6 +305,7 @@ export default function App() {
           {singleReport?.report && (
             <>
               <SiteSummary report={singleReport.report} />
+              <GithubConnection url={singleReport.report?.site?.url || url} report={singleReport} />
               <SeoWorkPanel key={singleReport.report?.site?.url || url} url={singleReport.report?.site?.url || url} />
               {singleReport.psi && (
                 <div style={{ marginBottom: "12px" }}>

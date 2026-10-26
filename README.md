@@ -37,6 +37,14 @@ SEO · GEO · AEO · Trust audit tool. Paste a URL, get a structured report with
 
 ## Notes
 
+## SEO work workflow (first GitHub connector)
+
+After a single-page audit of the configured homepage, Pulse can propose a title and meta description, create a draft GitHub pull request, and verify the metadata on the live page after deployment. This first connector supports one configured Next.js App Router homepage. It does not merge or publish changes.
+
+The default read-only example points to Crygo. Set `SEO_SITE_ORIGIN`, `SEO_GITHUB_REPO`, `SEO_GITHUB_BASE_BRANCH`, and `SEO_GITHUB_PAGE_FILE` to connect a different site. A public repository can generate a proposal without a token. To create draft PRs, set `SEO_GITHUB_TOKEN` to a dedicated server-side GitHub token with Contents and Pull requests write permissions for that repository. Set a long random `SEO_WORKFLOW_KEY`; the operator enters it when creating a PR. Keep both values on the server. The configured homepage must export a `Metadata` object with a string `title` in its page file.
+
+The GitHub connector is isolated in `server/seoWorkflow.js`. Additional CMS or repository providers will need their own credentials, mapping from public URL to editable page, and publish/verification steps. The current server-side key is an operator gate for this first integration; multi-user connections need accounts and per-user authorization before public rollout.
+
 - The Gemini key never touches the browser.
 - The site fetch has a 15-second timeout and follows redirects.
 - Gemini 2.5 Flash audits cost roughly $0.005 per run, and the free tier covers around 250 audits/day.

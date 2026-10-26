@@ -51,6 +51,7 @@ async function applySeoChecks(auditResult, url) {
 import { runContentAuditForPage, runContentAuditForSite } from "./contentAudit.js";
 import { buildTopicalMap } from "./topicalMap.js";
 import { runFreshnessAudit } from "./freshness.js";
+import { prepareSeoWork, createSeoPullRequest, seoCapability, verifySeoWork } from "./seoWorkflow.js";
 
 const app = express();
 app.use(cors());
@@ -82,6 +83,36 @@ function normalizeUrl(input) {
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, model: MODEL, hasKey: !!process.env.GEMINI_API_KEY });
+});
+
+app.post("/api/seo/plan", async (req, res) => {
+  const url = normalizeUrl(req.body?.url);
+  if (!url) return res.status(400).json({ error: "Provide a valid URL." });
+  try {
+    res.json({ ok: true, proposal: await prepareSeoWork(url) });
+  } catch (e) {
+    res.status(400).json({ error: e.message || "Could not prepare SEO work." });
+  }
+});
+
+app.get("/api/seo/capability", (req, res) => {
+  res.json(seoCapability(req.query.url));
+});
+
+app.post("/api/seo/verify", async (req, res) => {
+  try {
+    res.json({ ok: true, result: await verifySeoWork(req.body?.proposal || {}) });
+  } catch (e) {
+    res.status(400).json({ error: e.message || "Could not verify SEO work." });
+  }
+});
+
+app.post("/api/seo/pull-request", async (req, res) => {
+  try {
+    res.json({ ok: true, pullRequest: await createSeoPullRequest(req.body?.proposal || {}, req.get("x-seo-workflow-key")) });
+  } catch (e) {
+    res.status(400).json({ error: e.message || "Could not create the pull request." });
+  }
 });
 
 app.post("/api/audit", async (req, res) => {

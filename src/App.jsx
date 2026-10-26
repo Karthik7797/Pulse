@@ -20,6 +20,7 @@ import GEOTab from "./components/GEOTab";
 import ContentTab from "./components/ContentTab";
 import StudioTab from "./components/StudioTab";
 import Landing from "./components/Landing";
+import SeoWorkPanel from "./components/SeoWorkPanel";
 
 export default function App() {
   const [view, setView] = useState("landing"); // 'landing' | 'app'
@@ -293,6 +294,7 @@ export default function App() {
           {singleReport?.report && (
             <>
               <SiteSummary report={singleReport.report} />
+              <SeoWorkPanel key={singleReport.report?.site?.url || url} url={singleReport.report?.site?.url || url} />
               {singleReport.psi && (
                 <div style={{ marginBottom: "12px" }}>
                   <PerformanceCard psi={singleReport.psi} />
